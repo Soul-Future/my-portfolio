@@ -1,6 +1,6 @@
 /* ============================================================
    main.js —— 前台公共逻辑
-   职责：壁纸背景、一言、导航交互、按 site-config.json 渲染页面。
+   职责：壁纸背景、导航交互与配置渲染。
    安全：所有文本一律用 textContent 渲染，禁止 innerHTML。
    ============================================================ */
 
@@ -23,10 +23,6 @@ async function init() {
   route(config);      // 根据当前页面渲染内容
   renderFooter(config);
 
-  // 一言仅在首页展示（注释此行即可关闭一言）
-  if (document.getElementById("hitokoto")) {
-    initHitokoto();
-  }
 }
 
 /* ------------------------------------------------------------
@@ -173,23 +169,6 @@ function initBackground() {
 }
 
 /* ------------------------------------------------------------
-   一言 Hitokoto：请求公开接口，textContent 渲染，网络异常优雅降级
-   ------------------------------------------------------------ */
-async function initHitokoto() {
-  const box = document.getElementById("hitokoto");
-  if (!box) return;
-  try {
-    const res = await fetch("https://v1.hitokoto.cn/?c=d&c=i&encode=json");
-    if (!res.ok) throw new Error("HTTP " + res.status);
-    const data = await res.json();
-    box.textContent = data.hitokoto + (data.from ? " —— " + data.from : "");
-  } catch (err) {
-    // 网络异常降级：显示默认短句
-    box.textContent = "「生活明朗，万物可爱」";
-  }
-}
-
-/* ------------------------------------------------------------
    页面路由：根据 <main> 的 id 决定渲染哪个页面
    ------------------------------------------------------------ */
 function route(config) {
@@ -198,6 +177,7 @@ function route(config) {
   switch (page) {
     case "page-home":
       renderHome(config);
+      renderProjects(config, "home-projects", "项目实践", "h2");
       break;
     case "page-resume":
       renderResume(config);
@@ -228,12 +208,15 @@ function renderHome(config) {
   const avatar = el("div", "avatar-flip");
   const inner = el("div", "avatar-inner");
   const front = el("div", "avatar-front");
-  const img = document.createElement("img");
-  img.src = p.avatarUrl || "";
-  img.alt = p.name || "";
-  // 头像失效时隐藏，避免破图
-  img.addEventListener("error", () => { img.style.display = "none"; });
-  front.appendChild(img);
+  front.textContent = Array.from(p.name || "").slice(0, 1).join("");
+  avatar.setAttribute("aria-hidden", "true");
+  if (p.avatarUrl) {
+    const img = document.createElement("img");
+    img.alt = "";
+    img.addEventListener("error", () => img.remove());
+    img.src = p.avatarUrl;
+    front.appendChild(img);
+  }
   const back = el("div", "avatar-back", p.avatarBackText || "");
   inner.appendChild(front);
   inner.appendChild(back);
@@ -243,18 +226,23 @@ function renderHome(config) {
   const title = el("p", "hero-title", p.title || "");
   const bio = el("p", "hero-bio", p.bio || "");
 
-  const hitokoto = el("p", "hitokoto", "");
-  hitokoto.id = "hitokoto";
+  const actions = el("div", "hero-actions");
+  const projectsLink = el("a", "hero-action hero-action-primary", "查看项目");
+  projectsLink.href = "./projects.html";
+  const resumeLink = el("a", "hero-action", "查看简历");
+  resumeLink.href = "./resume.html";
+  actions.append(projectsLink, resumeLink);
 
   const social = el("div", "social-links");
   social.appendChild(buildSocialLinks(c));
 
-  hero.appendChild(avatar);
+  if (p.name) hero.appendChild(avatar);
+  name.textContent = p.name || "个人作品集";
   hero.appendChild(name);
   hero.appendChild(title);
   hero.appendChild(bio);
-  hero.appendChild(hitokoto);
-  hero.appendChild(social);
+  hero.appendChild(actions);
+  if (social.childNodes.length) hero.appendChild(social);
 }
 
 /* ------------------------------------------------------------
@@ -375,8 +363,8 @@ function renderContact(config) {
 /* ------------------------------------------------------------
    项目页：渲染项目卡片列表
    ------------------------------------------------------------ */
-function renderProjects(config) {
-  const grid = document.getElementById("projects-grid");
+function renderProjects(config, id = "projects-grid", title = "项目", heading = "h1") {
+  const grid = document.getElementById(id);
   if (!grid) return;
   grid.replaceChildren();
 
@@ -389,7 +377,7 @@ function renderProjects(config) {
   }
   grid.hidden = false;
 
-  grid.appendChild(el("h1", "page-title", "项目"));
+  grid.appendChild(el(heading, "page-title", title));
   const list = el("div", "projects-grid");
   projects.forEach((proj) => {
     list.appendChild(renderProjectCard(proj));
@@ -401,26 +389,24 @@ function renderProjects(config) {
 function renderProjectCard(proj) {
   const card = el("article", "project-card glass");
 
-  // 预览图：无地址或加载失败时展示占位图
+  // 只展示可加载的项目预览。
   if (proj.imageUrl) {
     const img = document.createElement("img");
     img.className = "project-image";
     img.src = proj.imageUrl;
     img.alt = proj.name || "";
     img.loading = "lazy";
-    img.addEventListener("error", () => {
-      img.replaceWith(makeProjectPlaceholder());
-    });
+    img.addEventListener("error", () => img.remove());
     card.appendChild(img);
-  } else {
-    card.appendChild(makeProjectPlaceholder());
   }
 
+  if (proj.status) card.appendChild(el("p", "project-status", proj.status));
   card.appendChild(el("h3", "project-name", proj.name || ""));
 
   if (proj.description) {
     card.appendChild(el("p", "project-desc", proj.description));
   }
+  if (proj.progress) card.appendChild(el("p", "project-progress", proj.progress));
 
   // 技术标签
   if (Array.isArray(proj.tags) && proj.tags.length) {
@@ -438,11 +424,6 @@ function renderProjectCard(proj) {
   if (links.childNodes.length) card.appendChild(links);
 
   return card;
-}
-
-/* 项目图片占位：图片地址缺失或加载失败时展示 */
-function makeProjectPlaceholder() {
-  return el("div", "project-image project-image-placeholder", "暂无预览图");
 }
 
 function makeProjectLink(label, href) {

@@ -341,7 +341,9 @@ function renderProjects(list, config) {
     const card = el("div", "admin-list-item admin-project");
     card.appendChild(el("h3", "admin-subtitle", "项目 " + (i + 1)));
     card.appendChild(field("项目名称", bindInput(textInput(proj.name), proj, "name")));
+    card.appendChild(field("当前阶段", bindInput(textInput(proj.status), proj, "status")));
     card.appendChild(field("项目简介", bindInput(textArea(proj.description), proj, "description")));
+    card.appendChild(field("进度与下一步", bindInput(textArea(proj.progress), proj, "progress")));
     card.appendChild(field("技术标签（逗号分隔）", bindArrayString(textInput(arrayToStr(proj.tags), "JS, HTML, CSS"), proj, "tags")));
     card.appendChild(field("预览图地址", bindInput(textInput(proj.imageUrl), proj, "imageUrl")));
     card.appendChild(field("Demo 地址", bindInput(textInput(proj.demoUrl), proj, "demoUrl")));

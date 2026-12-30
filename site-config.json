@@ -1,52 +1,35 @@
 {
   "profile": {
-    "name": "你的名字",
-    "title": "岗位，例如：前端开发工程师",
-    "avatarUrl": "./assets/images/avatar.png",
-    "avatarBackText": "头像背面文字",
-    "bio": "个人简短介绍"
+    "name": "徐天宇",
+    "title": "Java 后端开发 · AI 应用实践",
+    "bio": "正在做短链服务，从接口、数据库和缓存入手练习后端开发。下一步会用校园公开办事指南做一个回答带原文引用的知识库。"
   },
   "contact": {
-    "emailBase64": "Base64 编码后的邮箱",
-    "githubUrl": "https://github.com/xxx",
-    "blogUrl": "",
-    "links": [
-      { "label": "知乎", "url": "https://www.zhihu.com/people/xxx" },
-      { "label": "掘金", "url": "https://juejin.cn/user/xxx" }
-    ]
+    "githubUrl": "https://github.com/Soul-Future",
+    "links": []
   },
   "projects": [
     {
       "id": "proj1",
-      "name": "项目名称",
-      "description": "项目简介",
-      "tags": ["JS", "HTML", "CSS"],
-      "imageUrl": "./assets/images/proj1.png",
-      "demoUrl": "在线预览地址",
-      "githubUrl": "项目仓库地址"
+      "name": "短链与访问统计服务",
+      "status": "开发中",
+      "description": "面向活动推广和链接分享，计划支持创建短链、HTTP 302 跳转、链接停用和按日查询访问量。",
+      "progress": "已在本地跑通 Spring Boot 与 /health。下一步接入 MySQL，完成创建、跳转和停用，再验证 Redis 缓存与按日 PV。",
+      "tags": ["Java", "Spring Boot", "MySQL", "Redis"]
+    },
+    {
+      "id": "proj1792132838535",
+      "name": "校园知识库 Copilot",
+      "status": "规划中",
+      "description": "用校园公开办事指南回答校园卡补办、证明开具等常见问题，附上可回查的原文链接，资料不足时给出提示。",
+      "progress": "计划先整理指南和固定题集，再验证相关片段能否被检索到、引用是否支持回答，以及资料不足时是否给出提示。",
+      "tags": ["RAG", "向量检索", "原文引用", "问答评测"]
     }
   ],
   "resume": {
-    "summary": "一句话个人总结（可选）",
-    "education": [
-      {
-        "school": "学校",
-        "major": "专业",
-        "degree": "学历",
-        "period": "起止时间，例如 2020 - 2024",
-        "description": "在校经历 / 荣誉（可选）"
-      }
-    ],
-    "experience": [
-      {
-        "company": "公司 / 组织",
-        "role": "职位 / 角色",
-        "period": "起止时间",
-        "description": "工作内容与成果"
-      }
-    ],
-    "skills": [
-      { "category": "前端", "items": ["HTML", "CSS", "JavaScript"] }
-    ]
+    "summary": "求职方向为 Java 后端开发，正在通过短链服务练习 HTTP、数据库和缓存，并计划实践带引用的 RAG 问答。",
+    "education": [],
+    "experience": [],
+    "skills": []
   }
 }
