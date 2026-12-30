@@ -2,6 +2,8 @@
   "profile": {
     "name": "徐天宇",
     "title": "Java 后端开发 · AI 应用实践",
+    "avatarUrl": "./assets/images/avatar.png",
+    "avatarBackText": "本科在读",
     "bio": "正在做短链服务，从接口、数据库和缓存入手练习后端开发。下一步会用校园公开办事指南做一个回答带原文引用的知识库。"
   },
   "contact": {

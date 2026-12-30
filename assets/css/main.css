@@ -269,6 +269,11 @@ body {
   justify-content: center;
 }
 
+.avatar-front {
+  background: radial-gradient(ellipse at 50% 30%, #656e7b, #343b46 76%);
+  border: 1px solid var(--glass-border);
+}
+
 .avatar-front img {
   width: 100%;
   height: 100%;
